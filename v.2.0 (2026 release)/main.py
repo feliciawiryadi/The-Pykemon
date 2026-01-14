@@ -3,8 +3,9 @@ from Entities.Enemy import Enemy, Element
 from Entities.User import User
 
 class CurrentGame:
-  def __init__(self, user:User):
+  def __init__(self, user:User, enemy:Enemy|None=None):
     self.user = user
+    self.currentEnemy = enemy
 
   def getUserHp(self) -> int:
     return self.user.hp
@@ -17,6 +18,12 @@ class CurrentGame:
   
   def incrementCurrentLevel(self) -> None:
     self.user.currentLevel += 1
+
+  def getCurrentEnemy(self) -> Enemy | None:
+    return self.currentEnemy
+  
+  def setCurrentEnemy(self, enemy:Enemy) -> None:
+    self.currentEnemy = enemy
 
 # INTRO ---------------------------------------------
 def intro() -> CurrentGame:
@@ -90,16 +97,8 @@ def loading():
   input("Press ENTER to begin the battle.")
   os.system("clear")
 
-def randoming():
-  global enemy, index, element, temp1
-  enemies = ["Squirtle", "Bulbasaur", "Charmander", "Pikachu"]
-  elements = ["water", "nature", "fire", "electric"]
-
-  index = random.randint(0,3)
-  while temp1 == index:
-    index = random.randint(0,3)
-  enemy = enemies[index]
-  element = elements[index]
+def randoming(currentGame:CurrentGame):
+  currentGame.setCurrentEnemy(random.choice(list(Enemy)))
 
 # BATTLE --------------------------------------------
 def battle():
@@ -244,7 +243,7 @@ temp1 = 100
 myHP = currentGame.getCurrentLevel()*100
 enemyHP = currentGame.getCurrentLevel()*50
 loading()
-randoming()
+randoming(currentGame)
 while myHP > 0:
   if enemyHP <= 0:
     print("Oh wait!! \n"+enemy, "fainted.\n\nYou won the battle and levelled up! \n\nNow you have more HP and stronger attacks, \nbut so does your enemy. \n\nHP +100")
