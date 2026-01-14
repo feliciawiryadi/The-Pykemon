@@ -1,8 +1,26 @@
 import os, random, time
+from Entities.Enemy import Enemy, Element
+from Entities.User import User
+
+class CurrentGame:
+  def __init__(self, user:User):
+    self.user = user
+
+  def getUserHp(self) -> int:
+    return self.user.hp
+  
+  def getUserName(self) -> str:
+    return self.user.name
+  
+  def getCurrentLevel(self) -> int:
+    return self.user.currentLevel
+  
+  def incrementCurrentLevel(self) -> None:
+    self.user.currentLevel += 1
 
 # INTRO ---------------------------------------------
-def intro():
-  global level, filename
+def intro() -> CurrentGame:
+#   global level, filename
   print("Welcome to Pykemon.\n\n\nIn this simple game, you are going to \nbattle against 4 pykemons.\n\n1. Squirtle (water)\n2. Bulbasaur (nature)\n3. Charmander (fire)\n4. Pikachu (electric)")
   input("\nPress ENTER to continue")
   os.system("clear")
@@ -19,11 +37,11 @@ def intro():
   os.system("clear")
   if newload == "1":
     print("What's your name?")
-    name = input("Insert name :")
-    filename = name+".txt"
+    name = input("Insert name : ")
+    filename = "UserFiles/"+name+".txt"
     try :
-      f = open(filename, "x")
-      level = 1
+        f = open(filename, "x")
+        currentGame = CurrentGame(User(name, 1))
     except:
       print("Hmm.. it seems like you have played under that name...")
       print("\nOverwrite? \ncareful, overwriting this data means \nyou will lose all progress.")
@@ -34,27 +52,28 @@ def intro():
 
       if cont == "y":
         f = open(filename, "w")
-        level = 1
+        currentGame = CurrentGame(User(name, 1))
       elif cont == "n":
         f = open(filename, "r")
-        level = int(f.read())
+        currentGame = CurrentGame(User(name, int(f.read())))
   elif newload == "2":
     name = input("Insert name : ")
-    filename = name+".txt"
+    filename = "UserFiles/"+name+".txt"
     try:
       f = open(filename, "r")
-      level = int(f.read())
+      currentGame = CurrentGame(User(name, int(f.read())))
     except:
       input("Name not found. \nPress ENTER to create new file.")
       f = open(filename, "w")
-      level = 1
+      currentGame = CurrentGame(User(name, 1))
   f.close()
-  print("You are level", level)
+  print("You are level", currentGame.getCurrentLevel())
   f = open(filename, "w")
-  f.write(str(level))
+  f.write(str(currentGame.getCurrentLevel()))
   f.close()
   input("Press ENTER to continue.")
   os.system("clear")
+  return currentGame
 
 # LOADING SCREEN ------------------------------------
 def loading():
@@ -220,10 +239,10 @@ def elecattacks():
   commentary = ["POW !", "POOF !!", "BZZZZZ !!!"]
 
 # MAIN ----------------------------------------------
-intro()
+currentGame = intro()
 temp1 = 100
-myHP = level*100
-enemyHP = level*50
+myHP = currentGame.getCurrentLevel()*100
+enemyHP = currentGame.getCurrentLevel()*50
 loading()
 randoming()
 while myHP > 0:
@@ -231,11 +250,10 @@ while myHP > 0:
     print("Oh wait!! \n"+enemy, "fainted.\n\nYou won the battle and levelled up! \n\nNow you have more HP and stronger attacks, \nbut so does your enemy. \n\nHP +100")
     input("\nPress ENTER to continue")
     os.system("clear")
-    temp1 = index
     randoming()
-    level += 1
+    currentGame.incrementCurrentLevel()
     myHP += 100
-    enemyHP = level*50
+    enemyHP = currentGame.getCurrentLevel()*50
   battle()
 os.system("clear")
 print("That was fun! come again later!")
