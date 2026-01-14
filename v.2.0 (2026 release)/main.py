@@ -1,29 +1,8 @@
 import os, random, time
-from Entities.Enemy import Enemy, Element
+from Entities.Enemy import Enemies, Element
 from Entities.User import User
+from Entities.CurrentGame import CurrentGame
 
-class CurrentGame:
-  def __init__(self, user:User, enemy:Enemy|None=None):
-    self.user = user
-    self.currentEnemy = enemy
-
-  def getUserHp(self) -> int:
-    return self.user.hp
-  
-  def getUserName(self) -> str:
-    return self.user.name
-  
-  def getCurrentLevel(self) -> int:
-    return self.user.currentLevel
-  
-  def incrementCurrentLevel(self) -> None:
-    self.user.currentLevel += 1
-
-  def getCurrentEnemy(self) -> Enemy | None:
-    return self.currentEnemy
-  
-  def setCurrentEnemy(self, enemy:Enemy) -> None:
-    self.currentEnemy = enemy
 
 # INTRO ---------------------------------------------
 def intro() -> CurrentGame:
@@ -98,7 +77,9 @@ def loading():
   os.system("clear")
 
 def randoming(currentGame:CurrentGame):
-  currentGame.setCurrentEnemy(random.choice(list(Enemy)))
+  newEnemy = random.choice(Enemies().enemies)
+  newEnemy.setCurrentLevel(currentGame.getCurrentLevel())
+  currentGame.setCurrentEnemy(newEnemy)
 
 # BATTLE --------------------------------------------
 def battle():
@@ -245,14 +226,15 @@ enemyHP = currentGame.getCurrentLevel()*50
 loading()
 randoming(currentGame)
 while myHP > 0:
-  if enemyHP <= 0:
-    print("Oh wait!! \n"+enemy, "fainted.\n\nYou won the battle and levelled up! \n\nNow you have more HP and stronger attacks, \nbut so does your enemy. \n\nHP +100")
+  currentEnemy = currentGame.getCurrentEnemy()
+  if currentEnemy.hp <= 0:
+    print("Oh wait!! \n"+currentEnemy, "fainted.\n\nYou won the battle and levelled up! \n\nNow you have more HP and stronger attacks, \nbut so does your enemy. \n\nHP +100")
     input("\nPress ENTER to continue")
     os.system("clear")
     randoming()
     currentGame.incrementCurrentLevel()
     myHP += 100
     enemyHP = currentGame.getCurrentLevel()*50
-  battle()
+  battle(currentGame)
 os.system("clear")
 print("That was fun! come again later!")
