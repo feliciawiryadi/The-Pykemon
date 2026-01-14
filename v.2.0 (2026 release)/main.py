@@ -17,7 +17,6 @@ def intro() -> CurrentGame:
     while newload != "1" and newload != "2":
         print("\nPlease enter numbers 1/2 only.")
         newload = input("Enter number : ")
-
     os.system("clear")
     if newload == "1":
         print("What's your name?")
@@ -94,10 +93,11 @@ def battle(currentGame:CurrentGame):
         print("\nPlease enter numbers 1-4 only.")
         move = input("Your move : ")
     os.system("clear")
-    damagecount(currentGame, int(move), attacks[int(move)-1])
+
     damage, commentary = currentGame.currentEnemy.inflictDamage(move)
     currentGame.setUserHp(currentGame.getCurrentLevel() * 15)
-    print(f"You used {moveName},\n{currentEnemy.name} used basic attack\n")
+
+    print(f"You used {attacks[move-1]},\n{currentEnemy.name} used basic attack\n")
     for data in commentary:
         print(data)
         time.sleep(0.5)
@@ -113,13 +113,7 @@ def battle(currentGame:CurrentGame):
     else :
         print("\n....You died. May you rest in peace.", currentEnemy.name, "lives for one more day.")
     input("Press ENTER to continue")
-    os.system("clear")
-
-def damagecount(currentGame:CurrentGame, move:int, moveName:str):
-    damage, commentary = currentGame.currentEnemy.inflictDamage(move)
-    currentGame.setUserHp(currentGame.getCurrentLevel() * 15)
-
-    
+    os.system("clear")    
 
 # MAIN ----------------------------------------------
 if __name__ == "__main__":
