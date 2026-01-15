@@ -5,54 +5,92 @@ from Entities.CurrentGame import CurrentGame
 
 # INTRO ---------------------------------------------
 def intro() -> CurrentGame:
-    print("Welcome to Pykemon.\n\n\nIn this simple game, you are going to \nbattle against 4 pykemons.\n\n1. Squirtle (water)\n2. Bulbasaur (nature)\n3. Charmander (fire)\n4. Pikachu (electric)")
-    input("\nPress ENTER to continue")
-    os.system("clear")
-    print("The rules are simple, each round you are going to \nfight against a random pykemon out of the four. \n\nThis games follows elemental reactions \nthat happen in real life, such as :\n\nWater beats fire\nNature beats electric\nFire beats nature\nElectric beats water")
-    input("\nPress ENTER to continue")
+    input("""
+          Welcome to Pykemon.
+          
+          In this simple game, you are going to battle against 4 pykemons.
+          1. Squirtle (water)
+          2. Bulbasaur (nature)
+          3. Charmander (fire)
+          4. Pikachu (electric)
+          
+          Press ENTER to continue
+          """)
     os.system("clear")
 
-    print("1. New data \n2. Load data")
-    newload = input("Enter number 1 / 2 : ")
-    while newload != "1" and newload != "2":
-        print("\nPlease enter numbers 1/2 only.")
-        newload = input("Enter number : ")
+    input("""
+          The rules are simple, each round you are going to fight against a random pykemon out of the four. 
+          
+          This games follows elemental reactions that happen in real life, such as :
+          Water beats fire
+          Nature beats electric
+          Fire beats nature
+          Electric beats water
+          
+          Press ENTER to continue
+          """)
     os.system("clear")
-    if newload == "1":
-        print("What's your name?")
-        name = input("Insert name : ")
-        filename = "UserFiles/"+name+".txt"
-        try :
-            f = open(filename, "x")
-            currentGame = CurrentGame(User(name, 1))
-        except FileExistsError:
-            print("Hmm.. it seems like you have played under that name...")
-            print("\nOverwrite? \ncareful, overwriting this data means \nyou will lose all progress.")
-            cont = input("(y/n) ")
-            while cont != "y" and cont != "n":
-                print("\nPlease only input letter 'y' or 'n'.")
-                cont = input("Enter letter : ")
-            if cont == "y":
-                f = open(filename, "w")
-                currentGame = CurrentGame(User(name, 1))
-            elif cont == "n":
-                f = open(filename, "r")
-                currentGame = CurrentGame(User(name, int(f.read())))
-    elif newload == "2":
-        name = input("Insert name : ")
-        filename = "UserFiles/"+name+".txt"
-        try:
-            f = open(filename, "r")
-            currentGame = CurrentGame(User(name, int(f.read())))
-        except:
-            input("Name not found. \nPress ENTER to create new file.")
-            f = open(filename, "w")
-            currentGame = CurrentGame(User(name, 1))
-    f.close()
+
+    newload = input("""
+          1. New data 
+          2. Load data
+
+          Enter number 1 / 2 : 
+          """)
+    while newload != "1" and newload != "2":
+        newload = input("""
+          Please enter numbers 1/2 only.
+
+          Enter number : 
+              """)
+    os.system("clear")
+    match newload:
+        case '1': currentGame = createNewData()
+        case '2': currentGame = loadData()
     print("You are level", currentGame.getCurrentLevel())
     updateUserFile(currentGame)
     input("Press ENTER to continue.")
     os.system("clear")
+    return currentGame
+
+# NEW DATA ------------------------------------------
+def createNewData():
+    print("What's your name?")
+    name = input("Insert name : ")
+    filename = "UserFiles/"+name+".txt"
+    try :
+        f = open(filename, "x")
+        currentGame = CurrentGame(User(name, 1))
+    except FileExistsError:
+        print("Hmm.. it seems like you have played under that name...")
+        print("\nOverwrite? \ncareful, overwriting this data means \nyou will lose all progress.")
+        cont = input("(y/n) ")
+        while cont != "y" and cont != "n":
+            print("\nPlease only input letter 'y' or 'n'.")
+            cont = input("Enter letter : ")
+        match cont:
+            case 'y':
+                f = open(filename, "w")
+                currentGame = CurrentGame(User(name, 1))
+            case 'n':
+                f = open(filename, "r")
+                currentGame = CurrentGame(User(name, int(f.read())))
+    f.close()
+    return currentGame
+
+
+# LOAD DATA -----------------------------------------
+def loadData():
+    name = input("Insert name : ")
+    filename = "UserFiles/"+name+".txt"
+    try:
+        f = open(filename, "r")
+        currentGame = CurrentGame(User(name, int(f.read())))
+    except:
+        input("Name not found. \nPress ENTER to create new file.")
+        f = open(filename, "w")
+        currentGame = CurrentGame(User(name, 1))
+    f.close()
     return currentGame
 
 # UPDATE USER FILE ----------------------------------
