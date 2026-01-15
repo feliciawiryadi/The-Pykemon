@@ -25,7 +25,7 @@ def intro() -> CurrentGame:
         try :
             f = open(filename, "x")
             currentGame = CurrentGame(User(name, 1))
-        except:
+        except FileExistsError:
             print("Hmm.. it seems like you have played under that name...")
             print("\nOverwrite? \ncareful, overwriting this data means \nyou will lose all progress.")
             cont = input("(y/n) ")
@@ -50,12 +50,17 @@ def intro() -> CurrentGame:
             currentGame = CurrentGame(User(name, 1))
     f.close()
     print("You are level", currentGame.getCurrentLevel())
-    f = open(filename, "w")
-    f.write(str(currentGame.getCurrentLevel()))
-    f.close()
+    updateUserFile(currentGame)
     input("Press ENTER to continue.")
     os.system("clear")
     return currentGame
+
+# UPDATE USER FILE ----------------------------------
+def updateUserFile(currentGame: CurrentGame):
+    filename = f"UserFiles/{currentGame.getUserName()}.txt"
+    with open(filename, "w") as f:
+        f.write(str(currentGame.getCurrentLevel()))
+
 
 # LOADING SCREEN ------------------------------------
 def loading():
@@ -93,6 +98,7 @@ def battle(currentGame:CurrentGame):
         print("\nPlease enter numbers 1-4 only.")
         move = input("Your move : ")
     os.system("clear")
+    move = int(move)
 
     damage, commentary = currentGame.currentEnemy.inflictDamage(move)
     currentGame.setUserHp(currentGame.getCurrentLevel() * 15)
@@ -106,30 +112,28 @@ def battle(currentGame:CurrentGame):
 
     print("Your attack dealt", currentGame.getCurrentLevel()*damage, "damage to", currentEnemy.name+".\nYou lost", currentGame.getCurrentLevel()*15, "HP from", currentEnemy.name+"'s attack. \n\nYour HP :", currentGame.getUserHp(), "\n"+currentEnemy.name+"'s HP :", currentEnemy.hp)
     
-    if currentGame.getUserHp() > 0 :
-        f = open("UserFiles/"+currentGame.getUserName()+".txt", "w")
-        f.write(str(currentGame.getCurrentLevel()))
-        f.close()
-    else :
+    if currentGame.getUserHp() <= 0 :
         print("\n....You died. May you rest in peace.", currentEnemy.name, "lives for one more day.")
     input("Press ENTER to continue")
     os.system("clear")    
 
 # MAIN ----------------------------------------------
 if __name__ == "__main__":
+    os.system("clear")
     currentGame = intro()
     currentGame.setUserHp(currentGame.getCurrentLevel() * 100)
     loading()
     randoming(currentGame)
     while currentGame.getUserHp() > 0:
         currentEnemy = currentGame.getCurrentEnemy()
-    if currentEnemy.hp <= 0:
-        print("Oh wait!! \n"+currentEnemy.name, "fainted.\n\nYou won the battle and levelled up! \n\nNow you have more HP and stronger attacks, \nbut so does your enemy. \n\nHP +100")
-        input("\nPress ENTER to continue")
-        os.system("clear")
-        randoming(currentGame)
-        currentGame.incrementCurrentLevel()
-        currentGame.setUserHp(currentGame.getUserHp() + 100)
-    battle(currentGame)
+        if currentEnemy.hp <= 0:
+            print("Oh wait!! \n"+currentEnemy.name, "fainted.\n\nYou won the battle and levelled up! \n\nNow you have more HP and stronger attacks, \nbut so does your enemy. \n\nHP +100")
+            input("\nPress ENTER to continue")
+            os.system("clear")
+            randoming(currentGame)
+            currentGame.incrementCurrentLevel()
+            updateUserFile(currentGame)
+            currentGame.setUserHp(currentGame.getUserHp() + 100)
+        battle(currentGame)
     os.system("clear")
     print("That was fun! come again later!")
